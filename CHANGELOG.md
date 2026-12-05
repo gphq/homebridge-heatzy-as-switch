@@ -3,6 +3,14 @@
 All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [2.1.1] - 2026-12-05
+
+### Added
+- This changelog.
+
+### Changed
+- Only the files needed by the plugin are published on npm.
+
 ## [2.1.0] - 2026-12-05
 
 ### Added
@@ -47,6 +55,7 @@ First version of this fork, published as `@gphq/homebridge-heatzy-as-switch-with
 
 Previous versions (up to 1.3.0) were published as [`homebridge-heatzy-as-switch`](https://github.com/AlainKaim/homebridge-heatzy-as-switch) by Alain Kaim.
 
+[2.1.1]: https://github.com/gphq/homebridge-heatzy-as-switch/compare/v2.1.0...v2.1.1
 [2.1.0]: https://github.com/gphq/homebridge-heatzy-as-switch/compare/v2.0.0...v2.1.0
 [2.0.0]: https://github.com/gphq/homebridge-heatzy-as-switch/compare/1.1.0...v2.0.0
 [1.1.0]: https://github.com/gphq/homebridge-heatzy-as-switch/releases/tag/1.1.0

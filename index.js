@@ -18,22 +18,23 @@ const eco = 1; // Eco mode
 const fro = 2; // Frozen (Hors Gel) mode
 const off = 3; // Off mode
 
-let Service, Characteristic
+let Service, Characteristic, HapStatusError, HAPStatus;
 
-module.exports = (homebridge) => {
+module.exports = (api) => {
     // this is the starting point for the plugin where we register the accessory
-    Service = homebridge.hap.Service
-    Characteristic = homebridge.hap.Characteristic
-    homebridge.registerAccessory(
-		'homebridge-heatzy-as-switch',
-		'HeatzyAsSwitch',
-		SwitchAccessory
-	);
+    Service = api.hap.Service;
+    Characteristic = api.hap.Characteristic;
+    HapStatusError = api.hap.HapStatusError;
+    HAPStatus = api.hap.HAPStatus;
+
+    // The plugin identifier is inferred by Homebridge from package.json
+    api.registerAccessory('HeatzyAsSwitch', SwitchAccessory);
 };
 
-function SwitchAccessory(log, config) {
+function SwitchAccessory(log, config, api) {
     this.log = log;
     this.config = config;
+    this.api = api;
 
 	// Config
     this.getUrl = heatzyUrl + "devdata/" + config["did"] + "/latest";
@@ -71,8 +72,8 @@ function SwitchAccessory(log, config) {
     // Add to the switch service the functions called to modify its characteristics
     this.service
         .getCharacteristic(Characteristic.On)
-        .on('get', this.getOnCharacteristicHandler.bind(this))
-        .on('set', this.setOnCharacteristicHandler.bind(this));
+        .onGet(this.getOnCharacteristicHandler.bind(this))
+        .onSet(this.setOnCharacteristicHandler.bind(this));
 
     this.updateState(); // Get the current state of the device, and update HomeKit
     setInterval(this.updateState.bind(this), 1000 * this.interval); // The state of the device will be checked at this interval (in sec)
@@ -214,7 +215,7 @@ SwitchAccessory.prototype.updateState = async function () {
 
         if (state !== this.state) {
             // If device state has changed since last update
-            if (this.state && this.trace) {
+            if (this.trace) {
                 this.log('Switch state has changed from: ' + this.state + ' to ' + state);
             }
 
@@ -225,37 +226,37 @@ SwitchAccessory.prototype.updateState = async function () {
     // If state is null (i.e unavailable from Heatzy server), do nothing because the device state will be updated at the next call
 };
 
-SwitchAccessory.prototype.getOnCharacteristicHandler = async function (callback) {
-    let state = await getState(this);
-
+// HomeKit expects a fast answer: return the last known state (refreshed every `interval` seconds)
+// instead of calling the Heatzy servers on every request.
+SwitchAccessory.prototype.getOnCharacteristicHandler = async function () {
     if (this.trace) {
-        this.log('HomeKit asked for state (true for on, false for off): ' + state);
+        this.log('HomeKit asked for state (true for on, false for off): ' + this.state);
     }
 
-    if (state != null) {
-        callback(null, state);
-    } else {
-        this.log("Error: State unavailable");
-        callback(true);
+    if (this.state === null) {
+        this.log('Error: State unavailable');
+        throw new HapStatusError(HAPStatus.SERVICE_COMMUNICATION_FAILURE);
     }
+
+    return this.state;
 };
 
-SwitchAccessory.prototype.setOnCharacteristicHandler = async function (value, callback) {
-    let state = await setState(this, value);
+SwitchAccessory.prototype.setOnCharacteristicHandler = async function (value) {
+    const state = await setState(this, value);
 
     if (this.trace) {
         this.log('HomeKit changed state to (true for on, false for off): ' + state);
     }
 
-    //  This code only works when the new state is correctly reflected on Heatzy servers.
+    // This code only works when the new state is correctly reflected on Heatzy servers.
     // It is not always the case.
 
-    if (state != null) {
-        callback(null, state);
-    } else {
-        this.log("Error: Cannot change state");
-        callback(true);
+    if (state === null) {
+        this.log('Error: Cannot change state');
+        throw new HapStatusError(HAPStatus.SERVICE_COMMUNICATION_FAILURE);
     }
+
+    this.state = state;
 };
 
 SwitchAccessory.prototype.getServices = function () {

@@ -1,0 +1,65 @@
+{
+  "pluginAlias": "HeatzyAsSwitch",
+  "pluginType": "accessory",
+  "singular": false,
+  "schema": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "title": "Name",
+        "type": "string",
+        "required": true,
+        "default": "Heater"
+      },
+      "username": {
+        "title": "Heatzy username",
+        "type": "string",
+        "required": true
+      },
+      "password": {
+        "title": "Heatzy password",
+        "type": "string",
+        "required": true,
+        "x-schema-form": { "type": "password" }
+      },
+      "did": {
+        "title": "Device ID (did)",
+        "type": "string",
+        "required": true
+      },
+      "switchOn": {
+        "title": "Mode when switch is On",
+        "type": "string",
+        "default": "cft",
+        "oneOf": [
+          { "title": "Confort", "enum": ["cft"] },
+          { "title": "Eco", "enum": ["eco"] },
+          { "title": "Hors-gel", "enum": ["fro"] },
+          { "title": "Off", "enum": ["off"] }
+        ]
+      },
+      "switchOff": {
+        "title": "Mode when switch is Off",
+        "type": "string",
+        "default": "eco",
+        "oneOf": [
+          { "title": "Confort", "enum": ["cft"] },
+          { "title": "Eco", "enum": ["eco"] },
+          { "title": "Hors-gel", "enum": ["fro"] },
+          { "title": "Off", "enum": ["off"] }
+        ]
+      },
+      "interval": {
+        "title": "Polling interval (seconds)",
+        "type": "integer",
+        "default": 60,
+        "minimum": 10
+      },
+      "trace": {
+        "title": "Trace main events in the log",
+        "type": "boolean",
+        "default": false
+      }
+    }
+  }
+}

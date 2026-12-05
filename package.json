@@ -7,8 +7,8 @@
   "description": "Use Heatzy as a switch with Chinese modes support",
   "devDependencies": {},
   "engines": {
-    "homebridge": ">=0.2.0",
-    "node": ">=0.12.0"
+    "homebridge": "^1.8.0 || ^2.0.0",
+    "node": "^20.18.0 || ^22.10.0 || ^24.0.0"
   },
   "keywords": [
     "homebridge-plugin",
@@ -16,7 +16,7 @@
     "switch"
   ],
   "main": "index.js",
-  "version": "1.1.0",
+  "version": "2.0.0",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/gphq/homebridge-heatzy-as-switch.git"

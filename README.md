@@ -1,5 +1,7 @@
 # homebridge-heatzy-as-switch
-Homebridge plugin for Heatzy devices, considered as switches. Support Chinese modes.
+Homebridge plugin for Heatzy devices, considered as switches. Fork with Chinese modes support.
+
+Compatible with Homebridge v1.8+ and Homebridge v2.
 
 Heatzy uses the 'fil pilote' protocol to control an electric heater, with 4 modes :
 
@@ -11,10 +13,10 @@ Heatzy uses the 'fil pilote' protocol to control an electric heater, with 4 mode
 In this plugin, every Heatzy device is a switch, with these values :
 
 * `On` : Confort by default. Or the mode chosen with parameter switchOn.
-* `Off` : Eco by default. Or the mode chosen with parameter switchOff(or  any other mode different from Confort (or the value chosen by paremeter), if set outside of Homekit).
+* `Off` : Eco by default. Or the mode chosen with parameter switchOff (or any other mode different from Confort, or the value chosen by parameter, if set outside of HomeKit).
 
 If you set the device from the Home app, `on` will set the heater to Confort, and `off` to Eco (or the values chosen by parameters).
-If you set it from the Heatzy app, or from the hardware button, Confort will be displayed in the Home app as `on`. Any other state (Eco, Hors-Gel or Off) will be displayed as `off` (or the values choses by parameters)/
+If you set it from the Heatzy app, or from the hardware button, Confort will be displayed in the Home app as `on`. Any other state (Eco, Hors-Gel or Off) will be displayed as `off` (or the values chosen by parameters).
 
 ## How to use it ?
 Obviously, it is nice to have all your devices under the Home app.
@@ -25,12 +27,16 @@ But what is really nice is to control Heatzy from Siri : "Siri, allume le convec
 
 And to include these devices in automations : for instance, I turn my heaters to Eco when we are all out of our home (Use Eve app for more sophisticated automations).
 
-Heatzy app is still very useful for programation, and for specific modes (Holydays and boost). And, of course, to set to the modes not used by this plugin (Hors-gel and Off modes, by default).
+Heatzy app is still very useful for programation, and for specific modes (Holidays and boost). And, of course, to set to the modes not used by this plugin (Hors-gel and Off modes, by default).
+
+## Requirements
+* Homebridge `^1.8.0` or `^2.0.0`
+* Node.js `^20.18.0`, `^22.10.0` or `^24.0.0`
 
 ## Installation
-Install or update this plugin using `npm i -g homebridge-heatzy-as-switch`.
+Install or update this plugin from the Homebridge UI, or using `npm i -g @gphq/homebridge-heatzy-as-switch-with-chinese-support`.
 
-Update the `config.json` file of your Homebridge setup, by modifying the sample configuration below.
+The plugin can be configured from the Homebridge UI (plugin settings). You can also update the `config.json` file of your Homebridge setup, by modifying the sample configuration below.
 
 
 ## Configurations
@@ -61,9 +67,9 @@ The configuration parameters to enable your devices would need to be added to `a
 * `username` and `password` (required) are the credentials you use in the Heatzy app.
 * `did` (required) is the parameter for your device. See below how to get it.
 * `switchOn` (optional) is the mode set when the switch is on. Accepted values are "cft", "eco", "fro" (for frozen/hors-gel) or "off". Default (or in case of an invalid value) is "cft".
-* `switchOff` (optional) is the mode set when the switch is off. Same accepted values. Default (or in case of an invalid value)is "eco".
+* `switchOff` (optional) is the mode set when the switch is off. Same accepted values. Default (or in case of an invalid value) is "eco".
 * `interval` (optional) is how often (in seconds) the plugin will ask Heatzy servers the state of your device, which is necessary when you change the state from outside of Homekit. Default is 60s.
-* `trace` (optional) displays the main events in homebridge log . Default is false.
+* `trace` (optional) displays the main events in Homebridge log. Default is false.
 
 
 ## How to find the  `did` of your devices
@@ -72,7 +78,7 @@ In your terminal, enter the two commands below.
 For the first one, you will have to replace USERNAME and PASSWORD by your credentials used in the Heatzy app.
 In return, you should get a `token` : you will use it in the second command, to replace YOURTOKEN.
 
-The second command will return many datas. For each Heatzy device, you must find this piece of information : `"did": "011233455677899abbcd"`. To know wich `did` is for which device, you will find another piece of informatation close to it:` "dev_alias": "Name"`. The Name is the one used in the Heatzy app.
+The second command will return many datas. For each Heatzy device, you must find this piece of information : `"did": "011233455677899abbcd"`. To know which `did` is for which device, you will find another piece of information close to it: `"dev_alias": "Name"`. The Name is the one used in the Heatzy app.
 (You can choose a different name in homebridge configuration file, if you wish).
 
 
@@ -94,6 +100,10 @@ It happens mostly when you do many updates in a short period of time. The device
 ### Errors
 Sometime, Heatzy servers are not working properly for a short period time. During these periods, the plugin cannot control or even display the state of the devices. Errors will be displayed in homebridge log.
 In my experience, these periods are usually very short, so this is not a real problem.
+
+## Changelog
+* **2.0.0** : Homebridge v2 compatibility, configuration from the Homebridge UI. Requires Homebridge 1.8+ and Node.js 20+.
+* **1.1.0** : Chinese modes support.
 
 ## Credit
 To create this plugin, I learnt a lot, from many sources  : coding in NodeJS, using github and npm, understanding homebridge and axios, ...

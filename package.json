@@ -16,7 +16,7 @@
     "switch"
   ],
   "main": "index.js",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/gphq/homebridge-heatzy-as-switch.git"

@@ -68,8 +68,8 @@ The configuration parameters to enable your devices would need to be added to `a
 * `did` (required) is the parameter for your device. See below how to get it.
 * `switchOn` (optional) is the mode set when the switch is on. Accepted values are "cft", "eco", "fro" (for frozen/hors-gel) or "off". Default (or in case of an invalid value) is "cft".
 * `switchOff` (optional) is the mode set when the switch is off. Same accepted values. Default (or in case of an invalid value) is "eco".
-* `interval` (optional) is how often (in seconds) the plugin will ask Heatzy servers the state of your device, which is necessary when you change the state from outside of Homekit. Default is 60s.
-* `trace` (optional) displays the main events in Homebridge log. Default is false.
+* `interval` (optional) is how often (in seconds) the plugin will ask Heatzy servers the state of your device, which is necessary when you change the state from outside of HomeKit. Default is 60s, minimum is 10s.
+* `trace` (optional) displays the main events in Homebridge log. Default is false (these events are still visible when Homebridge runs in debug mode). Errors are always displayed.
 
 
 ## How to find the  `did` of your devices
@@ -98,10 +98,11 @@ Platform implementation would be a better solution (no need to to get `did`, ...
 ### Sometimes, Home app displays the wrong state
 It happens mostly when you do many updates in a short period of time. The device is correctly set : you can check it on the device, and in the Heatzy app. But, for reasons I do not know, the Heatzy servers may take some time (minutes, or hours...) to reflect the new state. Until this is done, Home app wil display the old state. I hope Heatzy will fix this. In the meantime, usually, a new order sent the device will set things right.
 ### Errors
-Sometime, Heatzy servers are not working properly for a short period time. During these periods, the plugin cannot control or even display the state of the devices. Errors will be displayed in homebridge log.
+Sometimes, Heatzy servers are not working properly for a short period time. During these periods, the plugin cannot control or even display the state of the devices. Errors will be displayed in homebridge log.
 In my experience, these periods are usually very short, so this is not a real problem.
 
 ## Changelog
+* **2.1.0** : timeout on Heatzy requests, clearer error messages, a single login shared by all the devices of a same account, token refreshed before it expires, check of the required parameters, device id used as serial number.
 * **2.0.0** : Homebridge v2 compatibility, configuration from the Homebridge UI. Requires Homebridge 1.8+ and Node.js 20+.
 * **1.1.0** : Chinese modes support.
 

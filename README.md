@@ -1,5 +1,5 @@
 # homebridge-heatzy-as-switch
-Homebridge plugin for Heatzy devices, considered as switches. Fork with Chinese modes support.
+Homebridge plugin for Heatzy devices, considered as switches. Fork of [homebridge-heatzy-as-switch](https://github.com/AlainKaim/homebridge-heatzy-as-switch) by Alain Kaim, with Chinese modes support.
 
 Compatible with Homebridge v1.8+ and Homebridge v2.
 
@@ -102,9 +102,7 @@ Sometimes, Heatzy servers are not working properly for a short period time. Duri
 In my experience, these periods are usually very short, so this is not a real problem.
 
 ## Changelog
-* **2.1.0** : timeout on Heatzy requests, clearer error messages, a single login shared by all the devices of a same account, token refreshed before it expires, check of the required parameters, device id used as serial number.
-* **2.0.0** : Homebridge v2 compatibility, configuration from the Homebridge UI. Requires Homebridge 1.8+ and Node.js 20+.
-* **1.1.0** : Chinese modes support.
+See [CHANGELOG.md](CHANGELOG.md).
 
 ## Credit
 To create this plugin, I learnt a lot, from many sources  : coding in NodeJS, using github and npm, understanding homebridge and axios, ...

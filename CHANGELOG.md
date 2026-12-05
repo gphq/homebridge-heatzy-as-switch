@@ -3,6 +3,12 @@
 All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [2.1.2] - 2026-12-05
+
+### Fixed
+- When Heatzy servers could not be reached at startup (e.g. network not ready yet), the device stayed unavailable until the next polling `interval`. The plugin now tries again every 5s until the state is known, and when HomeKit asks for it. Only the first network error is logged, the next ones are visible in debug mode.
+- The "no Heatzy token" error is no longer logged in addition to the login error.
+
 ## [2.1.1] - 2026-12-05
 
 ### Added
@@ -55,6 +61,7 @@ First version of this fork, published as `@gphq/homebridge-heatzy-as-switch-with
 
 Previous versions (up to 1.3.0) were published as [`homebridge-heatzy-as-switch`](https://github.com/AlainKaim/homebridge-heatzy-as-switch) by Alain Kaim.
 
+[2.1.2]: https://github.com/gphq/homebridge-heatzy-as-switch/compare/v2.1.1...v2.1.2
 [2.1.1]: https://github.com/gphq/homebridge-heatzy-as-switch/compare/v2.1.0...v2.1.1
 [2.1.0]: https://github.com/gphq/homebridge-heatzy-as-switch/compare/v2.0.0...v2.1.0
 [2.0.0]: https://github.com/gphq/homebridge-heatzy-as-switch/compare/1.1.0...v2.0.0

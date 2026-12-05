@@ -10,6 +10,7 @@ const HEATZY_APPLICATION_ID = 'c70a66ff039d41b4a220e198b0fcc8b3';
 const REQUEST_TIMEOUT = 10000; // In ms
 const TOKEN_EXPIRY_MARGIN = 60000; // Refresh the token 60s before it expires (in ms)
 const MIN_INTERVAL = 10; // In s
+const RETRY_DELAY = 5; // Delay before a new try while the state has never been retrieved because of a network error, e.g. network not ready at startup (in s)
 
 // Modes returned by the API (keys), and numeric values expected by the API to set them
 const MODES = {
@@ -73,6 +74,10 @@ class SwitchAccessory {
         this.switchOff = validMode(config.switchOff, 'eco');
 
         this.state = null; // Last state of the device, as known on Heatzy servers
+        this.updating = null; // Pending update of the state
+        this.retryTimer = null;
+        this.lastErrorIsNetwork = false; // True when the last request got no answer from Heatzy servers
+        this.networkErrorLogged = false;
 
         this.informationService = new Service.AccessoryInformation()
             .setCharacteristic(Characteristic.Manufacturer, 'Heatzy')
@@ -95,9 +100,29 @@ class SwitchAccessory {
         this.updateState(); // Get the current state of the device, and update HomeKit
         this.timer = setInterval(this.updateState.bind(this), 1000 * this.interval);
 
-        api.on('shutdown', () => clearInterval(this.timer));
+        api.on('shutdown', () => {
+            clearInterval(this.timer);
+            clearTimeout(this.retryTimer);
+        });
 
         this.log.info('Starting HeatzyAsSwitch...');
+    }
+
+    // While the state has never been retrieved, only the first network error is logged as an error:
+    // the plugin tries again every few seconds, and the log would be flooded if the network stays down
+    logError(message, error) {
+        const isNetworkError = !error.response;
+
+        if (isNetworkError && this.state === null && this.networkErrorLogged) {
+            this.log.debug(message + describeError(error));
+            return;
+        }
+
+        if (isNetworkError && this.state === null) {
+            this.networkErrorLogged = true;
+        }
+
+        this.log.error(message + describeError(error));
     }
 
     debug(message) {
@@ -157,18 +182,14 @@ class SwitchAccessory {
 
             return response.data.token;
         } catch (error) {
-            this.log.error('Unable to log in to Heatzy server: ' + describeError(error));
-
-            return null;
+            this.logError('Unable to log in to Heatzy server: ', error);
+            error.logged = true; // Avoid logging it again for each request waiting for the token
+            throw error;
         }
     }
 
     async heatzyRequest(method, path, data) {
         const token = await this.getToken();
-
-        if (!token) {
-            throw new Error('no Heatzy token');
-        }
 
         try {
             return await axios({
@@ -205,7 +226,11 @@ class SwitchAccessory {
 
             return currentMode === this.switchOn;
         } catch (error) {
-            this.log.error('Error when getting state: ' + describeError(error));
+            this.lastErrorIsNetwork = !error.response;
+
+            if (!error.logged) {
+                this.logError('Error when getting state: ', error);
+            }
 
             return null;
         }
@@ -221,16 +246,43 @@ class SwitchAccessory {
 
             return true;
         } catch (error) {
-            this.log.error('Error when setting state: ' + describeError(error));
+            if (!error.logged) {
+                this.logError('Error when setting state: ', error);
+            }
 
             return false;
         }
     }
 
-    async updateState() {
+    // Several callers (polling, retry, HomeKit) may ask for an update at the same time: only one request
+    updateState() {
+        if (!this.updating) {
+            this.updating = this.refreshState().finally(() => {
+                this.updating = null;
+            });
+        }
+
+        return this.updating;
+    }
+
+    async refreshState() {
         const state = await this.getState();
 
-        // If state is null (i.e unavailable from Heatzy server), do nothing: it will be updated at the next call
+        // State never retrieved because Heatzy servers could not be reached (e.g. network not ready at startup):
+        // try again soon, without waiting for the interval. Other errors (e.g. wrong password) wait for the polling
+        if (state === null && this.state === null) {
+            if (this.lastErrorIsNetwork) {
+                this.scheduleRetry();
+            }
+
+            return;
+        }
+
+        if (this.state === null && this.networkErrorLogged) {
+            this.log.info('Connected to Heatzy server.');
+        }
+
+        // Otherwise, if state is unavailable, keep the last known one: it will be updated at the next call
         if (state === null || state === this.state) {
             return;
         }
@@ -243,12 +295,24 @@ class SwitchAccessory {
         this.service.updateCharacteristic(Characteristic.On, state);
     }
 
+    scheduleRetry() {
+        if (this.retryTimer) {
+            return;
+        }
+
+        this.retryTimer = setTimeout(() => {
+            this.retryTimer = null;
+            this.updateState();
+        }, 1000 * RETRY_DELAY);
+    }
+
     // HomeKit expects a fast answer: return the last known state (refreshed every `interval` seconds)
     // instead of calling the Heatzy servers on every request.
     async getOnCharacteristicHandler() {
         this.debug('HomeKit asked for state (true for on, false for off): ' + this.state);
 
         if (this.state === null) {
+            this.updateState(); // Try again now, HomeKit will be notified as soon as the state is known
             this.log.error('State unavailable');
             throw new HapStatusError(HAPStatus.SERVICE_COMMUNICATION_FAILURE);
         }
